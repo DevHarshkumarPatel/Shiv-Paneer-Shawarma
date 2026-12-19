@@ -315,7 +315,7 @@
       </div>`;
   }
 
-  const deadKey = (u) => `${u.item_id}|${u.base}|${u.size}`;
+  const deadKey = (u) => Store.lineKey(u);
   const deadList = (q) => (q && q.unavailable) || [];
 
   function summaryItems(q) {

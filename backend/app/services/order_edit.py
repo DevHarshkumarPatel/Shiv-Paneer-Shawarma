@@ -53,7 +53,10 @@ FIELDS = [
 
 
 def _line_key(item) -> str:
-    return f"{item.item_id}|{item.base or ''}|{item.size or ''}"
+    # A custom wrap's recipe is part of what it is: two different builds are
+    # two lines, and changing the sauce is a change.
+    opts = getattr(item, "options", "") or ""
+    return f"{item.item_id}|{item.base or ''}|{item.size or ''}|{opts}"
 
 
 def _line_label(item) -> str:

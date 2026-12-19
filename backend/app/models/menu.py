@@ -86,6 +86,9 @@ class Item(ndb.Model):
     # customer learns it exists and can ask for it tomorrow.
     available = ndb.BooleanProperty(default=True)
     sort_order = ndb.IntegerProperty(default=0)
+    # The "Make Your Own Shawarma" item (services/builder.py). Sold through the
+    # builder page with a recipe, never from the plain menu list.
+    builder = ndb.BooleanProperty(default=False)
     updated_at = ndb.DateTimeProperty(auto_now=True)
 
     def base_price(self) -> float:
@@ -108,6 +111,7 @@ class Item(ndb.Model):
             "image_url": self.image_url,
             "veg": self.veg,
             "tags": list(self.tags),
+            "builder": bool(self.builder),
             "variants": [v.to_dict() for v in self.variants],
             "base_price": self.base_price(),
             "active": self.active,

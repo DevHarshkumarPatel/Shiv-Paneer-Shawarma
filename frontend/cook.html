@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en-IN" data-theme="dark">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Make Your Own Shawarma — Shiv Paneer Shawarma, Surat</title>
+<meta name="description" content="Build your own veg paneer shawarma: pick whole wheat or millet roti, your paneer, veggies, sauces and cheese, and watch it come together. Order for takeaway, dine-in or delivery in Surat." />
+<link rel="canonical" href="https://shivpaneershawarma.com/cook.html" />
+<meta name="robots" content="index, follow" />
+<meta name="theme-color" content="#1b3c80" />
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="icon" type="image/png" sizes="96x96" href="/assets/img/icon-96.png" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Shiv Paneer Shawarma" />
+<meta property="og:title" content="Make Your Own Shawarma — Shiv Paneer Shawarma" />
+<meta property="og:description" content="Pick your roti, paneer, veggies, sauces and cheese. 100% veg." />
+<meta property="og:image" content="https://shivpaneershawarma.com/assets/img/logo.jpeg" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/css/tokens.css" />
+<link rel="stylesheet" href="assets/css/base.css" />
+<link rel="stylesheet" href="assets/css/components.css" />
+<link rel="stylesheet" href="assets/css/theme.css" />
+<script src="js/theme.js"></script>
+<link rel="stylesheet" href="assets/css/cook.css" />
+
+<body class="ck-body">
+
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="index.html">
+      <img src="assets/img/logo-mark.png" alt="Shiv Paneer Shawarma logo" />
+      <div>
+        <div class="name">Shiv Paneer Shawarma</div>
+        <div class="tagline">No Maida · No Palm Oil · No Mayonnaise</div>
+      </div>
+    </a>
+    <div class="header-actions">
+      <a class="btn btn-ghost btn-sm" href="menu.html">Menu</a>
+      <a class="btn btn-outline btn-sm" href="menu.html#cart" id="headerCart" aria-label="Cart">🛒 <span id="headerCartCount">0</span></a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="container ck-hero">
+    <span class="ck-eyebrow">Your kitchen, our counter</span>
+    <h1>Make your own <em>shawarma</em></h1>
+    <p>Pick the roti, the paneer, the veggies, the sauces and the cheese. Watch it come together, then we roll it fresh.</p>
+  </section>
+
+  <div class="container ck-layout" id="ckLayout">
+    <div class="ck-stage-wrap">
+      <div class="ck-stage">
+        <svg id="stage" viewBox="0 0 400 400" role="img" aria-label="Your shawarma, as you build it">
+          <defs>
+            <radialGradient id="rotiWheat" cx="50%" cy="45%" r="60%">
+              <stop offset="0%" stop-color="#f1cf96" /><stop offset="70%" stop-color="#e2b273" /><stop offset="100%" stop-color="#c98f4e" />
+            </radialGradient>
+            <radialGradient id="rotiMillet" cx="50%" cy="45%" r="60%">
+              <stop offset="0%" stop-color="#cfa56f" /><stop offset="70%" stop-color="#b3854f" /><stop offset="100%" stop-color="#8f6436" />
+            </radialGradient>
+            <radialGradient id="plateShade" cx="50%" cy="40%" r="65%">
+              <stop offset="0%" stop-color="#ffffff" /><stop offset="100%" stop-color="#dfe7f6" />
+            </radialGradient>
+          </defs>
+          <!-- plate: white with the brand's blue rim and a thin red line -->
+          <ellipse cx="200" cy="248" rx="186" ry="128" fill="rgba(6,18,46,.35)" />
+          <ellipse cx="200" cy="238" rx="184" ry="126" fill="url(#plateShade)" stroke="#264F9E" stroke-width="6" />
+          <ellipse cx="200" cy="238" rx="168" ry="112" fill="none" stroke="#E53935" stroke-width="1.5" opacity=".7" />
+          <g id="wrapAll">
+            <g id="roti">
+              <ellipse id="rotiShape" cx="200" cy="236" rx="148" ry="96" fill="url(#rotiWheat)" stroke="#b07a3f" stroke-width="2" />
+              <g id="rotiSpots" opacity=".55"></g>
+            </g>
+            <g id="z-paneer"></g>
+            <g id="z-veggies"></g>
+            <g id="z-cheese"></g>
+            <g id="z-sauces"></g>
+          </g>
+          <g id="rolled" opacity="0"></g>
+          <g id="pour" pointer-events="none"></g>
+        </svg>
+        <div class="ck-hint" id="stageHint">Tap an ingredient to add it</div>
+      </div>
+      <div class="ck-recipe" id="recipe" aria-live="polite"></div>
+    </div>
+
+    <div class="ck-panel">
+      <nav class="ck-steps" id="steps" aria-label="Steps"></nav>
+      <div id="groups"><div class="center-load"><div class="spinner"></div><div>Setting up the counter…</div></div></div>
+    </div>
+  </div>
+</main>
+
+<div class="ck-bar" id="ckBar">
+  <div class="container">
+    <div class="ck-price">
+      <span class="lbl">Your shawarma</span>
+      <strong id="ckTotal">₹0</strong>
+      <span class="offer hidden" id="ckOffer"></span>
+    </div>
+    <button class="btn btn-primary btn-lg" id="ckAdd" disabled>Roll it &amp; add to cart</button>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/branch.js"></script>
+<script src="js/store.js"></script>
+<script src="js/cook.js"></script>

@@ -279,3 +279,29 @@
    each <details> a direct grid item so they still get the list's gap. */
 .lp-faq > [data-promos] { display: contents; }
 .lp-faq > [data-promos][hidden] { display: none; }
+
+/* ------------------------------------------------- make your own (cook) ---
+   A white plate on the blue band with a sauce drizzle that redraws itself:
+   the one moving thing in the section, and it points at the button. */
+.lp-cook {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-5); align-items: center;
+  background: var(--offer-bg); border: 1px solid var(--line); border-radius: 28px; padding: var(--sp-5);
+  box-shadow: var(--shadow-md);
+}
+.lp-cook-art svg { width: 100%; height: auto; display: block; }
+.lp-cook-copy .kicker { font-size: var(--fs-xs); font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+.lp-cook-copy h2 { font-size: clamp(1.8rem, 6vw, 2.8rem); line-height: 1.02; margin: var(--sp-2) 0 var(--sp-3); font-weight: 900; }
+.lp-cook-copy p { color: var(--ink-2); max-width: 46ch; }
+.lp-cook-drizzle { stroke-dasharray: 600; stroke-dashoffset: 600; animation: lpDrizzle 4.5s ease-in-out infinite; }
+.lp-cook-bottle { animation: lpBottle 4.5s ease-in-out infinite; transform-box: fill-box; }
+@keyframes lpDrizzle { 0% { stroke-dashoffset: 600; } 45%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes lpBottle { 0%, 100% { opacity: 0; } 8%, 45% { opacity: 1; } 55% { opacity: 0; } }
+@media (max-width: 760px) {
+  .lp-cook { grid-template-columns: minmax(0, 1fr); padding: var(--sp-4); text-align: center; }
+  .lp-cook-copy p { margin-left: auto; margin-right: auto; }
+  .lp-cook-copy .btn { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-cook-drizzle { animation: none; stroke-dashoffset: 0; }
+  .lp-cook-bottle { animation: none; opacity: 0; }
+}

@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 
 from ..models import Branch, BranchMenu, Item, Promo, Coupon, DeliveryArea, Topup
 from .branches import branch_price, item_on_sale, menu_overrides
+from .builder import price_options
 
 _digits = lambda s: re.sub(r"\D", "", s or "")   # noqa: E731
 
@@ -32,6 +33,7 @@ class PricedLine:
     line_total: float          # amount charged for this line (after item promo)
     gross: float               # quantity * unit_price (before promo)
     promo_label: str = ""
+    options: list[str] = field(default_factory=list)   # builder recipe ids
 
 
 @dataclass
@@ -85,6 +87,7 @@ class PricingResult:
                     "base": l.base, "size": l.size, "unit_price": l.unit_price,
                     "quantity": l.quantity, "free_quantity": l.free_quantity,
                     "line_total": l.line_total, "promo_label": l.promo_label,
+                    "options": list(l.options),
                 }
                 for l in self.lines
             ],
@@ -248,6 +251,7 @@ def _price_lines(cart: list[dict], promos: dict[tuple[str, int], Promo],
         if not item_on_sale(item, bm, branch):
             result.unavailable.append({
                 "item_id": item_id, "base": base, "size": size, "name": item.name,
+                "options": list(raw.get("options") or []),
                 "variant_label": variant_label, "whole_item": True,
                 "kind": "item", "label": item.name,
             })
@@ -257,11 +261,21 @@ def _price_lines(cart: list[dict], promos: dict[tuple[str, int], Promo],
         if not sellable_here:
             result.unavailable.append({
                 "item_id": item_id, "base": base, "size": size, "name": item.name,
+                "options": list(raw.get("options") or []),
                 "variant_label": variant_label, "whole_item": False,
                 "kind": "item",
                 "label": f"{item.name}{f' ({variant_label})' if variant_label else ''}",
             })
             continue
+
+        # A custom wrap: the roti's price plus each ingredient's, and the recipe
+        # written where every screen already shows a line's variant.
+        options: list[str] = []
+        label = variant.label()
+        if item.builder:
+            extra, names, options = price_options(raw.get("options"))
+            unit_price += extra
+            label = " · ".join(p for p in (variant.base, ", ".join(names)) if p)
 
         gross = unit_price * qty
 
@@ -277,10 +291,10 @@ def _price_lines(cart: list[dict], promos: dict[tuple[str, int], Promo],
         line_total = gross - line_discount
 
         result.lines.append(PricedLine(
-            item_id=item_id, name=item.name, variant_label=variant.label(),
+            item_id=item_id, name=item.name, variant_label=label,
             base=variant.base, size=variant.size, unit_price=unit_price,
             quantity=qty, free_quantity=free_qty, line_total=line_total,
-            gross=gross, promo_label=promo_label,
+            gross=gross, promo_label=promo_label, options=options,
         ))
         result.subtotal += gross
         result.promo_discount += line_discount

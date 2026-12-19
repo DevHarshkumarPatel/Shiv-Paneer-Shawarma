@@ -156,6 +156,7 @@
     state.lines = (o.items || []).map((i) => ({
       item_id: i.item_id, name: i.name, base: i.base || "", size: i.size || "",
       variant_label: i.variant_label || "", unit_price: i.unit_price, quantity: i.quantity,
+      options: i.options || [],
     }));
     /* Add-ons as the order carries them. Only the id and the count are taken:
        the name and the price are re-resolved by the re-price, so an add-on the
@@ -269,7 +270,7 @@
   const lineFor = (it, idx) => {
     const v = (it.variants || [])[idx];
     if (!v) return null;
-    return state.lines.find((l) => lineKey(l) === `${it.id}|${v.base || ""}|${v.size || ""}`) || null;
+    return state.lines.find((l) => lineKey(l) === lineKey({ item_id: it.id, base: v.base || "", size: v.size || "" })) || null;
   };
 
   /* The buy control doubles as the quantity display: once a variant is on the
@@ -368,10 +369,11 @@
     try { localStorage.setItem(TOPUP_KEY, JSON.stringify(state.topupLines)); } catch { /* private mode */ }
   }
 
-  const lineKey = (l) => `${l.item_id}|${l.base}|${l.size}`;
+  // A Make Your Own Shawarma recipe is part of the line: two builds, two lines.
+  const lineKey = (l) => `${l.item_id}|${l.base}|${l.size}|${(l.options || []).join("+")}`;
   const cartCount = () => state.lines.reduce((s, l) => s + l.quantity, 0);
   const cartPayload = () => state.lines.map((l) => ({
-    item_id: l.item_id, base: l.base, size: l.size, quantity: l.quantity,
+    item_id: l.item_id, base: l.base, size: l.size, quantity: l.quantity, options: l.options || [],
   }));
   const topupPayload = () => state.topupLines.map((t) => ({
     topup_id: t.topup_id, quantity: t.quantity,
@@ -470,7 +472,7 @@
   }
 
   const deadList = () => (state.quote && state.quote.unavailable) || [];
-  const deadKey = (u) => `${u.item_id}|${u.base}|${u.size}`;
+  const deadKey = (u) => lineKey(u);
 
   /* ---------------- ticket ---------------- */
 
@@ -481,7 +483,7 @@
     }
     const priced = state.lines.map((l) => {
       const key = lineKey(l);
-      const q = (state.quote && state.quote.lines || []).find((x) => `${x.item_id}|${x.base}|${x.size}` === key);
+      const q = (state.quote && state.quote.lines || []).find((x) => lineKey(x) === key);
       const free = q && q.free_quantity ? ` · 🎉 ${q.free_quantity} free` : "";
       const label = q ? q.promo_label : "";
       return `
