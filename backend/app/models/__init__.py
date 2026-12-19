@@ -12,6 +12,7 @@ from .topup import Topup
 from .scratch import ScratchPrize, ScratchAward
 from .review import Review, ReviewAnswer, ReviewQuestion
 from .branch import Branch, BranchMenu, VariantOverride
+from .expense import Expense
 
 __all__ = [
     "User",
@@ -41,4 +42,5 @@ __all__ = [
     "Branch",
     "BranchMenu",
     "VariantOverride",
+    "Expense",
 ]

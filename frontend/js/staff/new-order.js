@@ -90,7 +90,7 @@
     applyQuickDefaults();
     el("#whoami").textContent = `${state.user.name || state.user.email} · ${state.user.role}`;
     if (state.user.role === "owner") {
-      ["#navMenu", "#navCustomers", "#navReviews", "#navEdits"].forEach((s) => el(s).classList.remove("hidden"));
+      ["#navMenu", "#navCustomers", "#navReports", "#navReviews", "#navEdits"].forEach((s) => el(s).classList.remove("hidden"));
     }
     el("#logoutBtn").addEventListener("click", async () => { await Auth.logout(); location.href = "login.html"; });
 

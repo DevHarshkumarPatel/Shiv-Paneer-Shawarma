@@ -27,6 +27,7 @@
     if (user.role === "owner") {
       el("#navMenu").classList.remove("hidden");
       el("#navCustomers").classList.remove("hidden");
+      el("#navReports").classList.remove("hidden");
       el("#navReviews").classList.remove("hidden");
       el("#navEdits").classList.remove("hidden");
     }

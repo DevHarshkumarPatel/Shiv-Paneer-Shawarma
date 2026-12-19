@@ -4,8 +4,11 @@
 .staff-header { background: var(--dark); color: #fff; position: sticky; top: 0; z-index: 40; box-shadow: var(--shadow-sm); }
 .staff-header .container { min-height: 58px; display: flex; align-items: center; gap: var(--sp-3); }
 .staff-header .brand .name { color: #fff; }
-.staff-header .nav { margin-left: var(--sp-4); display: flex; gap: 4px; }
-.staff-header .nav a { padding: 8px 14px; border-radius: var(--r-pill); font-weight: 700; font-size: var(--fs-sm); color: #c9d4e8; }
+.staff-header .nav { margin-left: var(--sp-4); display: flex; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.staff-header .nav a { padding: 8px 12px; border-radius: var(--r-pill); font-weight: 700; font-size: var(--fs-sm); color: #c9d4e8; white-space: nowrap; }
+/* Eight tabs since Reports (Dec 2026): the wordmark gives way before the tabs
+   wrap onto two lines. */
+@media (max-width: 1360px) { .staff-header .brand .name { display: none; } .staff-header .nav { margin-left: var(--sp-2); } }
 .staff-header .nav a.active { background: rgba(255,255,255,.12); color: #fff; }
 .staff-header .who { margin-left: auto; display: flex; align-items: center; gap: var(--sp-3); font-size: var(--fs-sm); }
 

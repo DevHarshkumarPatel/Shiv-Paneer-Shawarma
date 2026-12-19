@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en-IN">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Reports — Shiv Paneer Shawarma Staff</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="icon" type="image/png" sizes="96x96" href="/assets/img/icon-96.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../assets/css/tokens.css" />
+<link rel="stylesheet" href="../assets/css/base.css" />
+<link rel="stylesheet" href="../assets/css/components.css" />
+<link rel="stylesheet" href="../assets/css/staff.css" />
+<link rel="stylesheet" href="../assets/css/reports.css" />
+<body class="staff-body">
+
+<header class="staff-header">
+  <div class="container">
+    <a class="brand" href="orders.html">
+      <img src="../assets/img/logo-mark.png" alt="logo" style="height:38px;width:38px;" />
+      <div class="name">Shiv Paneer Shawarma</div>
+    </a>
+    <nav class="nav">
+      <a href="orders.html">Orders</a>
+      <a href="new-order.html">New order</a>
+      <a href="customers.html">Customers</a>
+      <a href="reports.html" class="active">Reports</a>
+      <a href="reviews.html">Reviews</a>
+      <a href="order-edits.html">Edit log</a>
+      <a href="menu-admin.html">Menu &amp; Offers</a>
+    </nav>
+    <div class="who">
+      <span id="whoami"></span>
+      <button class="btn btn-ghost btn-sm" id="logoutBtn" style="border-color:rgba(255,255,255,.4);">Logout</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="container">
+
+    <!-- Which report, then which dates: one row of controls above everything
+         they change. -->
+    <div class="rp-tabs" role="tablist">
+      <button class="rp-tab active" role="tab" data-tab="sales" aria-selected="true">📊 Sales report</button>
+      <button class="rp-tab" role="tab" data-tab="money" aria-selected="false">💰 Earning &amp; Expense</button>
+    </div>
+
+    <div class="rp-range">
+      <div class="chips" id="rangeChips">
+        <button class="chip" data-range="today">Today</button>
+        <button class="chip active" data-range="7">7 days</button>
+        <button class="chip" data-range="30">30 days</button>
+        <button class="chip" data-range="month">This month</button>
+        <button class="chip" data-range="custom">📅 Custom</button>
+      </div>
+      <div class="rp-custom hidden" id="customRange">
+        <label>From <input class="input" type="date" id="fromDate" /></label>
+        <label>To <input class="input" type="date" id="toDate" /></label>
+        <button class="btn btn-primary btn-sm" id="applyRange">Show</button>
+      </div>
+      <span class="text-sm text-muted" id="rangeNote"></span>
+    </div>
+
+    <section id="tab-sales" class="rp-panel">
+      <div class="center-load"><div class="spinner"></div><div>Loading the report…</div></div>
+    </section>
+
+    <section id="tab-money" class="rp-panel hidden"></section>
+  </div>
+</main>
+
+<div class="rp-tip hidden" id="chartTip" role="status"></div>
+
+<script src="../js/config.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/staff/auth.js"></script>
+<script src="../js/staff/branch.js"></script>
+<script src="../js/staff/charts.js"></script>
+<script src="../js/staff/reports.js"></script>
