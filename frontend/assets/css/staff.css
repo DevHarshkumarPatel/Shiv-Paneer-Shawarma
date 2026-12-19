@@ -675,3 +675,30 @@ body.has-pos-bar { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px))
 .branch-banner { background: var(--brand-soft); border-bottom: 1px solid var(--line); color: var(--ink); font-size: var(--fs-sm); }
 .branch-banner .container { display: flex; align-items: center; gap: 4px 12px; flex-wrap: wrap; min-height: 40px; padding-top: 6px; padding-bottom: 6px; }
 .branch-banner span { color: var(--ink-2); }
+
+/* Staff counter screen: the fixed "takeaway, paid at counter" line that stands
+   in for the order-type and payment pickers (js/staff/new-order.js quick()). */
+.pos-quick-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: var(--r-pill);
+  background: var(--brand-soft); color: var(--brand-700);
+  font-weight: 700; font-size: var(--fs-sm);
+}
+
+/* Customers page: today's sales report, the first thing on the page. Four big
+   tiles on the brand blue; two by two on a phone. */
+.today-strip {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-3);
+  margin: var(--sp-4) 0 var(--sp-3);
+}
+.today-tile {
+  position: relative; overflow: hidden;
+  background: linear-gradient(150deg, var(--brand) 0%, var(--brand-700) 100%);
+  color: #fff; border-radius: var(--r-lg); padding: var(--sp-4);
+  box-shadow: var(--shadow-md);
+}
+.today-tile .tt-ico { position: absolute; right: 10px; top: 8px; font-size: 1.6rem; opacity: .9; }
+.today-tile .tt-val { font-family: var(--font-display); font-weight: 900; font-size: clamp(1.4rem, 5vw, 2rem); line-height: 1.1; }
+.today-tile .tt-label { font-size: var(--fs-sm); font-weight: 700; opacity: .9; margin-top: 2px; }
+.today-tile:nth-child(2) { border-bottom: 4px solid var(--accent-red); }
+@media (max-width: 700px) { .today-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -70,10 +70,24 @@
 
   const editing = () => !!state.editing;
 
+  /* Staff logins get the short counter screen (owner's ask, Dec 2026): no
+     dine-in/takeaway/delivery choice and no payment block. Every order they
+     ring up is a takeaway, paid at the counter. Correcting an existing order
+     keeps whatever that order already was, so a delivery stays a delivery.
+     The owner still sees and uses both pickers. */
+  const quick = () => !!state.user && state.user.role !== "owner" && !editing();
+  function applyQuickDefaults() {
+    if (!quick()) return;
+    state.mode = "takeaway";
+    state.payment = "cash";
+    state.paymentCollected = true;
+  }
+
   document.addEventListener("DOMContentLoaded", init);
 
   async function init() {
     state.user = await Auth.requireAuth();
+    applyQuickDefaults();
     el("#whoami").textContent = `${state.user.name || state.user.email} · ${state.user.role}`;
     if (state.user.role === "owner") {
       ["#navMenu", "#navCustomers", "#navReviews", "#navEdits"].forEach((s) => el(s).classList.remove("hidden"));
@@ -630,10 +644,11 @@
     return `
       <aside class="pos-ticket">
         <div class="card"><div class="card-pad">
+          ${quick() ? `<div class="pos-quick-tag">${MODE_EMOJI.takeaway} Takeaway · paid at counter</div>` : `
           <div class="seg" id="posMode">
             ${["dine_in", "takeaway", "delivery"].map((m) =>
               `<button data-mode="${m}" class="${state.mode === m ? "active" : ""}">${MODE_EMOJI[m]} ${MODE_LABEL[m]}</button>`).join("")}
-          </div>
+          </div>`}
 
           <div class="pos-lines">${cartRows()}</div>
 
@@ -670,6 +685,7 @@
         </div></div>
 
         <div class="card" style="margin-top:var(--sp-3);"><div class="card-pad">
+          ${quick() ? "" : `
           <h3 style="margin:0 0 var(--sp-3);font-size:var(--fs-md);">Payment</h3>
           <div class="seg" id="posPay">
             <button data-pay="cash" class="${state.payment === "cash" ? "active" : ""}">💵 Cash</button>
@@ -682,8 +698,8 @@
           <label class="pill-toggle" style="margin-top:var(--sp-3);">
             <input type="checkbox" id="posPaid" ${state.paymentCollected ? "checked" : ""} />
             <span>Payment received${q ? ` · ${money(q.total)}` : ""}</span>
-          </label>
-          <div class="field" style="margin-top:var(--sp-3);"><label>Kitchen note</label>
+          </label>`}
+          <div class="field" style="${quick() ? "margin:0" : "margin-top:var(--sp-3)"};"><label>Kitchen note</label>
             <textarea class="input" id="posNotes" placeholder="Less spicy, no onion, table 4…">${esc(state.notes)}</textarea></div>
         </div></div>
 
@@ -939,7 +955,8 @@
     }));
     const ref = el("#posUpiRef");
     if (ref) ref.addEventListener("input", (e) => state.upiReference = e.target.value.trim());
-    el("#posPaid").addEventListener("change", (e) => state.paymentCollected = e.target.checked);
+    const paid = el("#posPaid");
+    if (paid) paid.addEventListener("change", (e) => state.paymentCollected = e.target.checked);
     el("#posNotes").addEventListener("input", (e) => state.notes = e.target.value);
 
     el("#posPlace").addEventListener("click", placeOrder);
@@ -1065,6 +1082,7 @@
 
   async function placeOrder() {
     if (state.placing) return;
+    applyQuickDefaults();
     if (!state.lines.length) return toast("Add at least one item", "err");
     if (deadList().length) return toast("Remove the sold-out items first", "err");
     const c = state.customer;
@@ -1125,6 +1143,7 @@
         state.payment = "cash";
         state.paymentCollected = false;
         state.upiReference = "";
+        applyQuickDefaults();
         state.notes = "";
         saveCart();
         saveTopups();

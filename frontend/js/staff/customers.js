@@ -11,7 +11,9 @@
   // the owner can reason about rather than a percentile nobody can explain.
   const VIP_SPEND = 3000;
 
-  const state = { q: "", sort: "recent", repeatOnly: true, days: 365 };
+  // The whole history: the "Since" window was taken off the screen (owner,
+  // Dec 2026). The server still caps how many orders one load reads.
+  const state = { q: "", sort: "recent", repeatOnly: true, days: 0 };
   let searchTimer = null;
 
   document.addEventListener("DOMContentLoaded", init);
@@ -30,7 +32,6 @@
       load();
     }));
     el("#repeatOnly").addEventListener("change", (e) => { state.repeatOnly = e.target.checked; load(); });
-    el("#windowSel").addEventListener("change", (e) => { state.days = Number(e.target.value); load(); });
     el("#refreshBtn").addEventListener("click", load);
 
     // Typing is debounced: every keystroke would otherwise re-scan the orders.
@@ -70,13 +71,29 @@
 
   /* ------------------------------ rendering ---------------------------- */
 
-  function renderSummary(s) {
+  /* Today's sales report sits on top (owner, Dec 2026): opening this page
+     should answer "how is today going" before anything else. */
+  function renderToday(t) {
+    if (!t) { el("#todayStrip").innerHTML = ""; return; }
     const tiles = [
-      { label: "Customers", value: s.customers, hint: "in this period" },
-      { label: "Repeat", value: s.repeat_customers, hint: `${s.repeat_rate}% come back`, tone: "good" },
+      { label: "Orders today", value: t.orders, icon: "🧾" },
+      { label: "Sales today", value: money(t.sales), icon: "💰" },
+      { label: "Shawarmas today", value: t.shawarma, icon: "🌯" },
+      { label: "Bowls today", value: t.bowl, icon: "🥣" },
+    ];
+    el("#todayStrip").innerHTML = tiles.map((x) => `
+      <div class="today-tile">
+        <span class="tt-ico" aria-hidden="true">${x.icon}</span>
+        <div class="tt-val">${esc(String(x.value))}</div>
+        <div class="tt-label">${esc(x.label)}</div>
+      </div>`).join("");
+  }
+
+  function renderSummary(s) {
+    renderToday(s.today);
+    const tiles = [
       { label: "Repeat revenue", value: money(s.repeat_revenue), hint: `${s.repeat_revenue_share}% of sales`, tone: "good" },
       { label: "Orders / customer", value: s.avg_orders_per_customer, hint: "average" },
-      { label: "Lapsed regulars", value: s.lapsed_regulars, hint: "overdue a visit", tone: s.lapsed_regulars ? "warn" : "" },
     ];
     el("#statStrip").innerHTML = tiles.map((t) => `
       <div class="stat-tile ${t.tone || ""}">
@@ -123,7 +140,6 @@
     if (c.orders >= 2) out.push(`<span class="cbadge regular">🔁 Regular ×${c.orders}</span>`);
     else out.push(`<span class="cbadge new">✨ First order</span>`);
     if (c.total_spent >= VIP_SPEND) out.push(`<span class="cbadge vip">⭐ Top spender</span>`);
-    if (c.lapsed) out.push(`<span class="cbadge lapsed">⏳ Not seen ${c.days_since_last}d</span>`);
     if (c.cancelled) out.push(`<span class="cbadge cancel">✖ ${c.cancelled} cancelled</span>`);
     return out.join("");
   }
@@ -212,7 +228,6 @@
         ${stat("Average order", money(c.avg_order))}
         ${stat("Orders every", c.avg_gap_days === null ? "—" : `${c.avg_gap_days} d`)}
         ${stat("Last order", c.days_since_last === null ? "—" : `${c.days_since_last} d ago`)}
-        ${stat("Since", c.first_order_at ? fmtDate(c.first_order_at) : "—")}
       </div>
 
       <h4 class="cd-h">What they order</h4>

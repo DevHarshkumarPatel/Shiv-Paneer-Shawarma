@@ -22,6 +22,7 @@ from ..deps import require_owner
 from ..models import Branch, Order
 from ..services.branches import in_scope, scope
 from ..services.phones import norm_phone as _norm_phone
+from ..services.sales import ItemKinds, ist_today, orders_between, tally
 
 router = APIRouter(prefix="/api/admin/customers", tags=["admin-customers"])
 
@@ -42,6 +43,8 @@ REPEAT_AT = 2
 # the gap is too noisy to predict on, so lapsing is judged against this floor.
 MIN_LAPSE_DAYS = 21
 
+# A–Z was taken off the screen (owner, Dec 2026); "name" stays accepted so an
+# old bookmarked tab does not 400.
 SORTS = {"recent", "orders", "spend", "name"}
 
 
@@ -189,6 +192,16 @@ def _scan(days: int | None, scope_id: int | None = None) -> tuple[dict[str, _Agg
     return by_phone, seen, truncated
 
 
+def _today(scope_id) -> dict:
+    """The owner's at-a-glance numbers for today (IST): orders, money taken,
+    shawarmas and bowls handed over. Cancelled orders are left out."""
+    day = ist_today()
+    orders, truncated = orders_between(day, day, scope_id)
+    t = tally(orders, ItemKinds())["total"]
+    return {"date": day.isoformat(), "orders": t["orders"], "sales": t["sales"],
+            "shawarma": t["shawarma"], "bowl": t["bowl"], "truncated": truncated}
+
+
 @router.get("")
 def list_customers(
     _owner=Depends(require_owner),
@@ -208,7 +221,8 @@ def list_customers(
     if sort not in SORTS:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, f"sort must be one of {sorted(SORTS)}.")
 
-    by_phone, seen, truncated = _scan(days if days > 0 else None, scope(_owner, branch))
+    scope_id = scope(_owner, branch)
+    by_phone, seen, truncated = _scan(days if days > 0 else None, scope_id)
     now = datetime.utcnow()
     rows = [a.to_dict(now) for a in by_phone.values()]
 
@@ -229,6 +243,7 @@ def list_customers(
         "lapsed_regulars": sum(1 for r in repeat_rows if r["lapsed"]),
         "truncated": truncated,
         "window_days": days if days > 0 else None,
+        "today": _today(scope_id),
     }
 
     if repeat_only:

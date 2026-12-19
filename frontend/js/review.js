@@ -151,11 +151,11 @@
   }
 
   function orderStrip() {
+    // Order number only: the list of what they ate was taken off (owner, Dec
+    // 2026) — the review is about the visit, not a quiz on the menu.
     const o = form.order;
-    const items = (o.items || []).join(", ");
     return `<div class="rv-order">
       <span>Order <b>${esc(o.public_id)}</b></span>
-      ${items ? `<span>· ${esc(items)}</span>` : ""}
     </div>`;
   }
 
