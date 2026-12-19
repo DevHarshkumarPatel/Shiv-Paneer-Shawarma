@@ -41,7 +41,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   display: flex; align-items: center; gap: var(--sp-3);
 }
 .brand { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; }
-.brand img { height: 42px; width: 42px; border-radius: 10px; background: #fff; padding: 3px; object-fit: contain; box-shadow: var(--shadow-sm); }
+.brand img { height: 42px; width: 42px; border-radius: 50%; background: transparent; padding: 0; object-fit: contain; box-shadow: var(--shadow-sm); }
 .brand .name { font-weight: 800; font-size: 1.05rem; line-height: 1.1; }
 .brand .tagline { font-size: var(--fs-xs); opacity: 0.9; }
 .header-actions { margin-left: auto; display: flex; align-items: center; gap: var(--sp-2); }

@@ -33,6 +33,8 @@ class CartLine(BaseModel):
     base: str = ""
     size: str = ""
     quantity: int = Field(ge=1, default=1)
+    # Ingredient ids, for a Make Your Own Shawarma line only (services/builder.py).
+    options: list[str] = Field(default_factory=list, max_length=20)
 
 
 class CartTopup(BaseModel):

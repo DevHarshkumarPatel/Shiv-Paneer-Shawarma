@@ -22,7 +22,7 @@
 <meta name="robots" content="index, follow, max-image-preview:large" />
 <meta name="geo.region" content="IN-GJ" />
 <meta name="geo.placename" content="Surat" />
-<meta name="theme-color" content="#14100c" />
+<meta name="theme-color" content="#1b3c80" />
 <!-- Icons. /favicon.ico is the file Google's favicon fetcher and every browser
      request by default, so it must exist at the root — a 404 there is why the
      search result showed the generic globe. 48px is Google's minimum. -->
@@ -198,7 +198,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
 
 <link rel="stylesheet" href="assets/css/tokens.css" />
 <link rel="stylesheet" href="assets/css/base.css" />
@@ -234,7 +234,7 @@
 <header class="site-header" id="siteHeader">
   <div class="container">
     <a class="brand" href="index.html">
-      <img src="assets/img/logo.jpeg" alt="Shiv Paneer Shawarma logo" />
+      <img src="assets/img/logo-mark.png" alt="Shiv Paneer Shawarma logo" />
       <div>
         <div class="name">Shiv Paneer Shawarma</div>
         <div class="tagline">Authentic Taste · 100% Veg</div>
@@ -335,6 +335,40 @@
             the second one comes off your bill automatically at checkout.</p>
         </div>
         <a class="btn lp-btn-gold btn-lg" href="menu.html">Claim it →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Make Your Own Shawarma: the builder lives on cook.html. The drawing is
+       inline SVG so it costs no request; the sauce drizzle redraws on a loop
+       (stopped for reduced motion). -->
+  <section class="section" id="cook">
+    <div class="container">
+      <div class="lp-cook">
+        <div class="lp-cook-art" aria-hidden="true">
+          <svg viewBox="0 0 320 240">
+            <ellipse cx="160" cy="150" rx="150" ry="84" fill="#fff" stroke="#264F9E" stroke-width="6"/>
+            <ellipse cx="160" cy="150" rx="136" ry="74" fill="none" stroke="#E53935" stroke-width="1.5" opacity=".7"/>
+            <ellipse cx="160" cy="148" rx="118" ry="62" fill="#e2b273" stroke="#b07a3f" stroke-width="2"/>
+            <g fill="#8a5a2b" opacity=".35"><ellipse cx="110" cy="130" rx="5" ry="3"/><ellipse cx="200" cy="170" rx="6" ry="3"/><ellipse cx="150" cy="118" rx="3" ry="2"/><ellipse cx="230" cy="135" rx="4" ry="2"/></g>
+            <g><rect x="118" y="136" width="16" height="14" rx="3" fill="#f4e6c4" stroke="#c8a76a"/><rect x="170" y="150" width="16" height="14" rx="3" fill="#f4e6c4" stroke="#c8a76a"/><rect x="200" y="124" width="16" height="14" rx="3" fill="#f4e6c4" stroke="#c8a76a"/><rect x="140" y="162" width="16" height="14" rx="3" fill="#f4e6c4" stroke="#c8a76a"/></g>
+            <g fill="none" stroke-width="2.6"><circle cx="100" cy="155" r="8" stroke="#c77dba"/><circle cx="220" cy="160" r="8" stroke="#c77dba"/></g>
+            <g fill="none" stroke="#3fa34d" stroke-width="4" stroke-linecap="round"><path d="M150 132 q9 -10 18 0"/><path d="M232 140 q9 -10 18 0"/><path d="M90 136 q9 -10 18 0"/></g>
+            <path class="lp-cook-drizzle" d="M60 128 C100 118 140 140 260 126 Q280 140 255 150 C200 162 120 140 70 160 Q50 170 75 178 C120 186 180 168 245 176" fill="none" stroke="#E53935" stroke-width="6" stroke-linecap="round"/>
+            <g class="lp-cook-bottle" transform="translate(262 40) rotate(-35)">
+              <rect x="-14" y="0" width="28" height="60" rx="9" fill="#E53935"/>
+              <rect x="-14" y="22" width="28" height="18" fill="#264F9E"/>
+              <path d="M-4 60 L4 60 L3 72 L-3 72Z" fill="#fff"/>
+            </g>
+          </svg>
+        </div>
+        <div class="lp-cook-copy">
+          <span class="kicker">New · Make your own</span>
+          <h2>Make your own shawarma</h2>
+          <p>Your roti, your paneer, your veggies, your sauces, your cheese. Pick them one by one and watch
+            the peri peri pour on, then we roll it fresh at the counter.</p>
+          <a class="btn btn-primary btn-lg" href="cook.html">👨‍🍳 Cook here</a>
+        </div>
       </div>
     </div>
   </section>
@@ -531,7 +565,7 @@
         <!-- var(--ink), not #fff: the footer band is cream on the light theme,
              where white type would disappear. -->
         <div class="brand" style="color:var(--ink);">
-          <img src="assets/img/logo.jpeg" alt="" style="height:38px;width:38px;border-radius:8px;" />
+          <img src="assets/img/logo-mark.png" alt="" style="height:38px;width:38px;border-radius:8px;" />
           <strong>Shiv Paneer Shawarma</strong>
         </div>
         <p class="text-sm" style="margin-top:8px;opacity:.8;">Authentic Taste · No Maida · No Palm Oil · No Mayonnaise</p>

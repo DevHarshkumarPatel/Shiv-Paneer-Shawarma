@@ -4,6 +4,7 @@ from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 
 from ..models import Category, Subcategory, Item, ItemImage, Promo, Coupon
+from ..services import builder
 from ..services.branches import flag, localise_item, menu_overrides, public_branch
 
 router = APIRouter(prefix="/api", tags=["menu"])
@@ -153,7 +154,9 @@ def get_menu(branch: str = ""):
         key=lambda c: (c.sort_order, c.name),
     )
     subcategories = [s for s in Subcategory.query() if s.active]
-    items = [i for i in Item.query() if i.active]
+    # The Make Your Own Shawarma item is sold through its own page with a
+    # recipe; a plain Add button for it in the list would make an empty wrap.
+    items = [i for i in Item.query() if i.active and not i.builder]
     overrides = menu_overrides(outlet, [i.key.id() for i in items])
 
     # Index active promos so the client can render badges + effective offers.
@@ -208,3 +211,34 @@ def get_menu(branch: str = ""):
             tree.append(cat_json)
 
     return {"categories": tree, "branch": outlet.to_public()}
+
+
+@router.get("/builder")
+def get_builder(branch: str = ""):
+    """Everything the Make Your Own Shawarma page needs: the item it is sold
+    as, the roti prices at this branch, the ingredient groups and their prices,
+    and the offer that applies. Prices shown here are a preview; the order is
+    priced again on the server from the ids alone."""
+    outlet = public_branch(branch)
+    item = builder.builder_item()
+    if not item.active:
+        return {"available": False, "reason": "Make your own shawarma is off the menu right now."}
+    d = localise_item(item.to_dict(), menu_overrides(outlet, [item.key.id()]).get(item.key.id()), outlet)
+    if d is None:
+        return {"available": False, "reason": "This branch does not make custom shawarmas."}
+    promo = None
+    for p in Promo.query(Promo.active == True):  # noqa: E712
+        if not p.runs_at(outlet.key.id()) or p.coupon_only:
+            continue
+        if (p.scope == "item" and item.key.id() in p.target_id_list()) or \
+           (p.scope == "category" and item.category_id in p.target_id_list()) or p.scope == "store":
+            promo = p.to_dict()
+            break
+    return {
+        "available": True,
+        "item": d,
+        "groups": builder.effective_groups(),
+        "ordering_enabled": flag(outlet, "ordering_enabled"),
+        "promo": promo,
+        "branch": outlet.to_public(),
+    }

@@ -34,6 +34,9 @@
     applyOrderingState();
     syncMode();
     onCartChange();
+    // menu.html#cart opens the cart straight away (the shawarma builder's
+    // "Go to cart" lands here).
+    if (location.hash === "#cart" && Store.count()) openCartDrawer();
   }
 
   /* When the owner has turned ordering off, keep the menu browsable but block
@@ -503,7 +506,7 @@
      its own state instead of the customer having to match a footnote against a
      list. */
   const deadKeys = (q) => new Set((q && q.unavailable ? q.unavailable : [])
-    .map((u) => `${u.item_id}|${u.base}|${u.size}`));
+    .map((u) => Store.lineKey(u)));
 
   /* Variants of the same item that are still sellable — the swap offer. Sorted
      cheapest first so the suggestion is never an unsolicited upsell. */
@@ -524,7 +527,7 @@
     const dead = deadKeys(q);
     const lineHTML = lines.map((l) => {
       const key = Store.lineKey(l);
-      const qLine = q && q.lines.find((x) => x.item_id === l.item_id && x.base === l.base && x.size === l.size);
+      const qLine = q && q.lines.find((x) => Store.lineKey(x) === key);
       const freeNote = qLine && qLine.free_quantity ? `<div class="free-note">🎉 ${qLine.free_quantity} free (B1G1)</div>` : "";
       const lineTotal = qLine ? qLine.line_total : l.unit_price * l.quantity;
 

@@ -1,0 +1,131 @@
+/* Make Your Own Shawarma (cook.html). Customer palette from theme.css: blue
+   page, white type, red only on the one button that matters. */
+
+.ck-body { padding-bottom: 96px; }
+
+.ck-hero { padding-top: var(--sp-5); padding-bottom: var(--sp-3); }
+.ck-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: var(--fs-xs); font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--gold);
+}
+.ck-eyebrow::before { content: ""; width: 26px; height: 2px; background: var(--brand); border-radius: 2px; }
+.ck-hero h1 { font-size: clamp(2rem, 8vw, 3.4rem); line-height: 1; margin: var(--sp-2) 0; font-weight: 900; }
+.ck-hero h1 em { font-style: normal; color: var(--ink); background: linear-gradient(transparent 62%, rgba(229, 57, 53, .55) 62%); padding: 0 4px; }
+.ck-hero p { color: var(--ink-2); max-width: 52ch; margin: 0; }
+
+.ck-layout {
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: var(--sp-5); align-items: start; padding-bottom: var(--sp-5);
+}
+.ck-stage-wrap { position: sticky; top: calc(var(--header-h) + 12px); }
+.ck-stage {
+  position: relative; border-radius: 28px; overflow: hidden;
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, .10), transparent 60%),
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, .035) 0 14px, transparent 14px 28px),
+    var(--surface);
+  border: 1px solid var(--line); box-shadow: var(--shadow-md);
+}
+.ck-stage svg { display: block; width: 100%; height: auto; }
+.ck-stage svg g { transform-box: view-box; }
+.ck-hint {
+  position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
+  background: rgba(9, 26, 62, .72); color: #fff; font-weight: 700; font-size: var(--fs-sm);
+  padding: 6px 14px; border-radius: var(--r-pill); transition: opacity .3s; pointer-events: none; white-space: nowrap;
+}
+.ck-hint.gone { opacity: 0; }
+
+.ck-recipe { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--sp-3); min-height: 30px; }
+.chip-r {
+  font-size: var(--fs-xs); font-weight: 700; padding: 4px 10px; border-radius: var(--r-pill);
+  background: var(--surface-2); border: 1px solid var(--line); color: var(--ink);
+}
+.chip-r.roti { background: #fff; color: #183873; border-color: #fff; }
+
+/* Steps: a row of numbered jump links, ticked when that step has a pick. */
+.ck-steps {
+  display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+  position: sticky; top: var(--header-h); z-index: 5; padding: 8px 0; background: var(--bg);
+}
+.ck-step {
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  padding: 6px 12px 6px 6px; border-radius: var(--r-pill); border: 1px solid var(--line);
+  font-weight: 700; font-size: var(--fs-sm); color: var(--ink-2);
+}
+.ck-step span {
+  width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--surface-2); font-size: var(--fs-xs); color: var(--ink);
+}
+.ck-step.done { color: var(--ink); border-color: rgba(255, 255, 255, .4); }
+.ck-step.done span { background: #fff; color: #183873; }
+
+.ck-group { padding: var(--sp-4) 0 var(--sp-2); scroll-margin-top: calc(var(--header-h) + 56px); }
+.ck-group header { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-2); margin-bottom: var(--sp-3); }
+.ck-group h2 { font-size: var(--fs-lg); margin: 0; display: flex; align-items: center; gap: 8px; }
+.ck-group h2 .n {
+  width: 28px; height: 28px; border-radius: 50%; display: inline-grid; place-items: center;
+  background: #fff; color: #183873; font-size: var(--fs-sm); font-weight: 900;
+}
+.ck-group .rule { font-size: var(--fs-xs); color: var(--ink-3); font-weight: 700; white-space: nowrap; }
+
+.ck-opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--sp-2); }
+.ck-opt {
+  position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-template-rows: auto auto;
+  column-gap: 10px; align-items: center; text-align: left;
+  padding: 10px 12px; min-height: 60px; border-radius: 16px;
+  background: var(--surface); border: 1.5px solid var(--line); color: var(--ink);
+  transition: transform .08s ease, border-color .15s, background .15s;
+}
+.ck-opt:active { transform: scale(.97); }
+.ck-opt:hover:not(:disabled) { border-color: rgba(255, 255, 255, .45); }
+.ck-opt .sw {
+  grid-row: 1 / 3; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+  background: rgba(255, 255, 255, .92);
+}
+.ck-opt .sw svg { width: 30px; height: 30px; }
+.ck-opt .nm { font-weight: 800; font-size: var(--fs-sm); line-height: 1.2; }
+.ck-opt .pr { font-size: var(--fs-xs); color: var(--ink-3); font-weight: 700; }
+.ck-opt.on { background: #fff; border-color: #fff; color: #10295c; box-shadow: 0 8px 22px rgba(6, 18, 46, .35); }
+.ck-opt.on .pr { color: #4a5878; }
+.ck-opt.on::after {
+  content: "✓"; position: absolute; top: -7px; right: -7px; width: 22px; height: 22px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--brand); color: #fff; font-weight: 900; font-size: 12px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .3);
+}
+.ck-opt:disabled { opacity: .45; cursor: not-allowed; }
+.ck-opt .so { position: absolute; bottom: 6px; right: 10px; font-size: 10px; font-weight: 800; color: var(--err-ink); }
+
+/* Bottom bar: running price and the one red button. */
+.ck-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+  background: var(--bar); backdrop-filter: blur(10px); border-top: 1px solid var(--line);
+  padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
+}
+.ck-bar .container { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+.ck-price { display: grid; line-height: 1.1; }
+.ck-price .lbl { font-size: var(--fs-xs); color: var(--ink-3); font-weight: 700; }
+.ck-price strong { font-family: var(--font-display); font-size: 1.6rem; font-weight: 900; }
+.ck-price .offer { font-size: var(--fs-xs); font-weight: 700; color: var(--gold); }
+.ck-bar .btn-lg { padding: 14px 24px; font-size: 1rem; }
+.ck-bar .btn:disabled { opacity: .6; }
+
+@media (max-width: 900px) {
+  .ck-layout { grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
+  /* The stage stays in view while the options scroll under it, so every tap
+     is seen landing. */
+  .ck-stage-wrap {
+    top: var(--header-h); z-index: 6; background: var(--bg);
+    margin: 0 calc(-1 * var(--sp-4)); padding: 6px var(--sp-4) 4px;
+  }
+  .ck-stage { max-width: 420px; margin: 0 auto; border-radius: 22px; }
+  .ck-stage svg { max-height: 34vh; }
+  .ck-recipe { display: none; }
+  .ck-steps { position: static; }
+  .ck-hero { padding-top: var(--sp-4); }
+  .ck-hero p { font-size: var(--fs-sm); }
+  .ck-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 400px) {
+  .ck-bar .btn-lg { padding: 12px 16px; font-size: .92rem; }
+  .ck-price strong { font-size: 1.35rem; }
+}

@@ -27,7 +27,10 @@ const Store = (() => {
     subs.forEach((fn) => fn(state));
   }
 
-  const lineKey = (l) => `${l.item_id}|${l.base}|${l.size}`;
+  // A Make Your Own Shawarma line also carries its recipe (`options`): two
+  // different builds stay two lines. Ordinary lines have none, so their keys
+  // end in "|" and old saved carts still match.
+  const lineKey = (l) => `${l.item_id}|${l.base}|${l.size}|${(l.options || []).join("+")}`;
 
   function add(line) {
     const key = lineKey(line);
@@ -76,7 +79,7 @@ const Store = (() => {
 
   const count = () => state.lines.reduce((s, l) => s + l.quantity, 0);
   // Cart lines reduced to what the backend /quote and /orders endpoints expect.
-  const toCartPayload = () => state.lines.map((l) => ({ item_id: l.item_id, base: l.base, size: l.size, quantity: l.quantity }));
+  const toCartPayload = () => state.lines.map((l) => ({ item_id: l.item_id, base: l.base, size: l.size, quantity: l.quantity, options: l.options || [] }));
 
   function subscribe(fn) { subs.add(fn); return () => subs.delete(fn); }
 

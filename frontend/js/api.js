@@ -65,6 +65,27 @@ const API = (() => {
   /* Absolute URL for an image the API serves. Item image_url values are stored
      as API-relative paths, and in production the site and the API are different
      origins, so a bare path would resolve against the site and 404. */
+  /* A file the API builds (the earning & expense sheet). Fetched rather than
+     linked so the session cookie and the branch param go with it. */
+  async function download(path, filename) {
+    let res;
+    try {
+      res = await fetch(base() + withDefaults(path), { credentials: "include" });
+    } catch (e) {
+      throw new ApiError("Cannot reach the server. Is the backend running?", 0);
+    }
+    if (!res.ok) {
+      let msg = "Download failed";
+      try { msg = (await res.json()).detail || msg; } catch { /* not JSON */ }
+      throw new ApiError(msg, res.status);
+    }
+    const url = URL.createObjectURL(await res.blob());
+    const a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   const assetUrl = (u) => (!u || /^(https?:|data:)/i.test(u) ? u : base() + u);
 
   return {
@@ -74,6 +95,7 @@ const API = (() => {
     patch: (p, b, h) => request("PATCH", p, b, h),
     del: (p, h) => request("DELETE", p, undefined, h),
     upload,
+    download,
     assetUrl,
     setParams: (p) => { defaults = { ...defaults, ...p }; },
   };

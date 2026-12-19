@@ -123,7 +123,7 @@
 .rv-opt.radio .mark { border-radius: 50%; }
 .rv-opt.check .mark { border-radius: 7px; }
 .rv-opt.on { border-color: var(--brand); background: var(--brand-soft); }
-.rv-opt.on .mark { background: var(--brand); border-color: var(--brand); color: #1a1208; }
+.rv-opt.on .mark { background: var(--brand); border-color: var(--brand); color: #0f2654; }
 
 /* ------------------------------------------------------------- yes / no --- */
 .rv-yesno { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }

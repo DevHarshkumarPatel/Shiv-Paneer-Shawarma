@@ -39,7 +39,7 @@
    on every single card — which turned the offer into wallpaper. */
 .cat-head .offer {
   font-size: var(--fs-xs); font-weight: 800; letter-spacing: .04em;
-  color: var(--gold); border: 1px solid var(--gold-dim); background: rgba(233, 185, 73, .1);
+  color: var(--gold); border: 1px solid var(--gold-dim); background: rgba(207, 224, 255, .1);
   padding: 3px 10px; border-radius: var(--r-pill);
 }
 
@@ -184,3 +184,14 @@
 .menu-intro { padding: var(--sp-5) 0 var(--sp-4); max-width: 72ch; }
 .menu-intro h1 { font-size: clamp(1.4rem, 5vw, 2rem); margin: 0; }
 .menu-intro p { margin: var(--sp-2) 0 0; font-size: var(--fs-sm); color: var(--ink-2); line-height: 1.6; }
+
+/* Link to the shawarma builder (cook.html), above the menu list. */
+.menu-cook {
+  display: flex; align-items: center; gap: var(--sp-3); margin: var(--sp-3) 0;
+  padding: 12px 14px; border-radius: var(--r-lg); background: var(--offer-bg);
+  border: 1px solid var(--line); color: var(--ink);
+}
+.menu-cook .ic { font-size: 1.8rem; }
+.menu-cook .tx { display: grid; flex: 1; min-width: 0; }
+.menu-cook small { color: var(--ink-2); }
+.menu-cook:hover { border-color: rgba(255, 255, 255, .45); }

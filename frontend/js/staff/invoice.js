@@ -29,7 +29,7 @@ const Invoice = (function () {
      long as it likes, so replacing artwork in place ships an update the counter
      never sees. A new name is a cache miss, which is the point. */
   const ART = {
-    logo: ["../assets/img/logo-print-v2.png", "../assets/img/logo-print.png", "../assets/img/logo.jpeg"],
+    logo: ["../assets/img/logo-print-v3.png", "../assets/img/logo-print-v2.png", "../assets/img/logo-print.png", "../assets/img/logo.jpeg"],
     left: ["../assets/img/badge-p3y-left.png"],
     right: ["../assets/img/badge-p3y-right.png"],
     tagline: ["../assets/img/tagline-p3y.png"],

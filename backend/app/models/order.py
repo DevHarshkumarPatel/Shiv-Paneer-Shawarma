@@ -31,10 +31,19 @@ class OrderItem(ndb.Model):
     # Kept on the order rather than looked up later: promos get edited and
     # switched off, and an old bill must still say what it actually gave.
     promo_label = ndb.StringProperty(default="")
+    # Ingredient ids of a Make Your Own Shawarma line, joined with "+"; the
+    # readable recipe is in variant_label. Empty for every ordinary item.
+    # A plain string, not a repeated property: OrderItem is itself repeated on
+    # Order, and NDB cannot nest one repeated property inside another.
+    options = ndb.StringProperty(default="")
+
+    def option_ids(self) -> list[str]:
+        return [o for o in (self.options or "").split("+") if o]
 
     def to_dict(self) -> dict:
         return {
             "item_id": self.item_id,
+            "options": self.option_ids(),
             "name": self.name,
             "variant_label": self.variant_label,
             "base": self.base,

@@ -5,13 +5,13 @@
 /* Full-screen click blocker. Transparent for spotlight steps (the spot's
    huge box-shadow does the dimming); solid dim for centered steps. */
 .tour-mask { position: fixed; inset: 0; background: transparent; }
-.tour-mask.dim { background: rgba(23, 17, 12, 0.66); }
+.tour-mask.dim { background: rgba(9, 26, 62, 0.66); }
 
 /* The highlighted cut-out: a transparent rect with a giant shadow that
    darkens everything around it, plus a saffron glow ring. */
 .tour-spot {
   position: fixed; border-radius: var(--r-md); pointer-events: none;
-  box-shadow: 0 0 0 9999px rgba(23, 17, 12, 0.66);
+  box-shadow: 0 0 0 9999px rgba(9, 26, 62, 0.66);
   outline: 3px solid var(--brand); outline-offset: 3px;
   transition: top .25s ease, left .25s ease, width .25s ease, height .25s ease;
 }
