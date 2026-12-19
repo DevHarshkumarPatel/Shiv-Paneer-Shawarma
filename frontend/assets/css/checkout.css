@@ -63,7 +63,7 @@
 .tl-step { position: relative; padding: 10px 0; }
 .tl-step::before { content: ""; position: absolute; left: -26px; top: 14px; width: 16px; height: 16px; border-radius: 50%; background: var(--surface); border: 3px solid var(--line); }
 .tl-step.done::before { background: var(--ok); border-color: var(--ok); }
-.tl-step.current::before { background: var(--brand); border-color: var(--brand); box-shadow: 0 0 0 4px rgba(247,148,29,.25); }
+.tl-step.current::before { background: var(--brand); border-color: var(--brand); box-shadow: 0 0 0 4px rgba(229, 57, 53,.25); }
 .tl-step .tl-title { font-weight: 700; text-transform: capitalize; }
 .tl-step.pending .tl-title { color: var(--ink-3); }
 .tl-step .tl-time { font-size: var(--fs-xs); color: var(--ink-3); }

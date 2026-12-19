@@ -39,7 +39,7 @@
    on every single card — which turned the offer into wallpaper. */
 .cat-head .offer {
   font-size: var(--fs-xs); font-weight: 800; letter-spacing: .04em;
-  color: var(--gold); border: 1px solid var(--gold-dim); background: rgba(233, 185, 73, .1);
+  color: var(--gold); border: 1px solid var(--gold-dim); background: rgba(207, 224, 255, .1);
   padding: 3px 10px; border-radius: var(--r-pill);
 }
 

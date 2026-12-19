@@ -3,11 +3,11 @@
  * Loaded AFTER components.css and BEFORE the per-page stylesheet, so it can
  * re-point the tokens without any page-level rule having to know about it.
  *
- * WHICH PALETTE IS LIVE is decided by `data-theme` on <html>, written by
- * js/theme.js before first paint from the visitor's saved preference
- * (dark | light | system). Every page ships `data-theme="dark"` in the markup,
- * so dark is what renders if JS never runs — the brand's own look, and no
- * flash of the wrong theme on the way in.
+ * ONE PALETTE since the Dec 2026 blue rebrand: the owner asked for the logo's
+ * blue/white/red everywhere, and the light/dark switch was dropped with it.
+ * Every page ships `data-theme="dark"` and js/theme.js always paints that, so
+ * the "dark" block below IS the blue theme. The light block is kept only so an
+ * old saved preference cannot half-apply; nothing selects it any more.
  *
  * The rule for adding anything here or in a page stylesheet: colours come from
  * tokens, never from a literal. `--bar`, `--band`, `--gold`, `--err-ink` and
@@ -22,15 +22,9 @@
  */
 
 /* ------------------------------------------------------------ shared ------ */
-:root {
-  --font: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
-  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
-}
-
-/* Weight 700, not the base 800: Fraunces is loaded at 600/700, so asking for
-   800 made the browser synthesise a fake bold — which is what smeared the
-   headings. 700 Fraunces is already heavier than 800 of the old system font. */
-h1, h2 { font-family: var(--font-display); font-weight: 700; letter-spacing: -.01em; }
+/* Fonts are set in tokens.css (Montserrat display, Plus Jakarta body). The
+   display face is loaded at 700/800/900 — ask only for those weights. */
+h1, h2 { font-family: var(--font-display); font-weight: 800; letter-spacing: -.01em; }
 h3, h4 { font-weight: 700; }
 
 /* ---------------------------------------------------------------- header ---
@@ -45,8 +39,8 @@ h3, h4 { font-weight: 700; }
   box-shadow: 0 1px 0 var(--line);
   color: var(--ink);
 }
-.site-header .brand img { background: transparent; padding: 0; box-shadow: none; border-radius: 9px; }
-.site-header .brand .name { font-family: var(--font-display); font-weight: 700; }
+.site-header .brand img { background: transparent; padding: 0; box-shadow: none; border-radius: 50%; }
+.site-header .brand .name { font-family: var(--font-display); font-weight: 800; }
 .site-header .brand .tagline { color: var(--ink-3); opacity: 1; }
 /* .btn-ghost / .btn-outline were drawn for a coloured header; on a glass bar
    they need to read as quiet glass instead of as white boxes. */
@@ -80,49 +74,52 @@ h3, h4 { font-weight: 700; }
 
 /* ------------------------------------------------------------- dark ------- */
 :root[data-theme="dark"] {
-  /* Tells the browser this page is dark, so the parts of the UI it draws itself
-     and CSS cannot reach — scrollbars, form-control internals, autofill
-     backgrounds, any native popup — come up dark instead of flashing white. */
+  /* The one customer palette (Dec 2026 rebrand). The attribute is still called
+     "dark" so the markup and the light-mode fixes below did not all have to
+     move, but there is no switch any more: js/theme.js always paints this.
+     Blue does the page, white does the type, red is the call to action only. */
   color-scheme: dark;
 
-  /* Dark surfaces. Warm-shifted, not neutral grey — the logo and the hero video
-     are both saffron/amber, and a cool grey next to them looks dirty. */
-  --bg: #14100c;
-  --surface: #1d1712;
-  --surface-2: #262019;
-  --ink: #f8f0e7;
-  --ink-2: #c3b2a1;
-  --ink-3: #978676;
-  --line: #372c22;
+  --bg: #1b3c80;
+  --surface: #234a96;
+  --surface-2: #2b55a6;
+  --ink: #ffffff;
+  --ink-2: #d9e3f7;
+  --ink-3: #a8b9dd;
+  --line: rgba(255, 255, 255, .16);
+  --dark: #10295c;
+  --dark-2: #163276;
 
-  /* Gold is the second accent: saffron is the brand and does the CTAs, gold
-     does the "premium / offer" moments so the two never compete. */
-  --gold: #e9b949;
-  --gold-dim: #a57f21;
+  /* CTAs and the few red marks: the logo's skewer. */
+  --brand: #E53935;
+  --brand-600: #c62828;
+  --brand-700: #b71c1c;
+  --brand-soft: rgba(229, 57, 53, .18);
 
-  /* Was a cream wash for light surfaces; on dark it has to be a tint, and the
-     components that put text on it are re-pointed at --brand below. */
-  --brand-soft: rgba(247, 148, 29, .14);
+  /* The old gold accent becomes near-white blue: offers and eyebrows stay
+     distinct from body text without bringing a fourth colour in. */
+  --gold: #cfe0ff;
+  --gold-dim: #8fa9dc;
 
-  --bar: rgba(20, 16, 12, .96);
-  --band: #100c09;
-  --band-top: #2a1c10;
-  --brand-ink: var(--brand);
-  --star: #f6b93b;
-  --err-ink: #ff8b7d;
-  --err-soft: rgba(211, 59, 44, .14);
-  --warn-ink: #f0b845;
-  --warn-soft: rgba(201, 138, 0, .16);
-  --ok-ink: #58c47c;
-  --ok-soft: rgba(26, 143, 60, .16);
-  --offer-bg: linear-gradient(135deg, #2c1e0b 0%, #1a1209 55%, #221708 100%);
+  --bar: rgba(22, 50, 108, .96);
+  --band: #15336f;
+  --band-top: #24509f;
+  --brand-ink: #ffb4ab;
+  --star: #ffc93c;
+  --err-ink: #ffb4ab;
+  --err-soft: rgba(229, 57, 53, .18);
+  --warn-ink: #ffd27a;
+  --warn-soft: rgba(255, 196, 0, .16);
+  --ok-ink: #7ee2a0;
+  --ok-soft: rgba(26, 143, 60, .22);
+  --offer-bg: linear-gradient(135deg, #2c58ab 0%, #1f4590 55%, #2a54a6 100%);
   --offer-ink: #ffffff;
-  --offer-body: #d9c9b4;
-  --offer-fine: #a3917b;
+  --offer-body: #d9e3f7;
+  --offer-fine: #a8b9dd;
 
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, .4);
-  --shadow-md: 0 10px 30px rgba(0, 0, 0, .45);
-  --shadow-lg: 0 26px 60px rgba(0, 0, 0, .55);
+  --shadow-sm: 0 1px 3px rgba(6, 18, 46, .35);
+  --shadow-md: 0 10px 30px rgba(6, 18, 46, .40);
+  --shadow-lg: 0 26px 60px rgba(6, 18, 46, .50);
 }
 
 /* These put text on --brand-soft, which is a dark tint here: the text has to
@@ -144,7 +141,7 @@ h3, h4 { font-weight: 700; }
 :root[data-theme="light"] .tour-badge,
 :root[data-theme="light"] .opt small { color: var(--brand-700); }
 /* The mobile cart bar's drop shadow was tuned against a near-black page. */
-:root[data-theme="light"] .cart-bar { box-shadow: 0 -8px 26px rgba(30, 20, 10, .18); }
+:root[data-theme="light"] .cart-bar { box-shadow: 0 -8px 26px rgba(15, 38, 84, .18); }
 /* The scratch-card prize label is gold gradient text with a near-white middle
    stop — invisible on cream. Solid deep gold instead. */
 :root[data-theme="light"] .sc-label {
@@ -154,10 +151,10 @@ h3, h4 { font-weight: 700; }
    scrim whatever the rest of the page does — so everything inside it wants the
    bright gold, not the deep one that cream needs. Re-pointing the token on the
    hero itself covers the eyebrow, its rule, and the scroll hint in one go. */
-:root[data-theme="light"] .lp-hero { --gold: #e9b949; }
+:root[data-theme="light"] .lp-hero { --gold: #cfe0ff; }
 /* Same reason, inverted: this button is bright gold with near-black type. On
    the deep light gold it would be dark-on-dark. */
-:root[data-theme="light"] .lp-btn-gold { background: linear-gradient(180deg, #e9b949 0%, #cf9c2c 100%); }
+:root[data-theme="light"] .lp-btn-gold { background: linear-gradient(180deg, #cfe0ff 0%, #b8cdf5 100%); }
 
 /* ------------------------------------------------------- the theme switch --
    Built by js/theme.js into every `[data-theme-toggle]` slot. A single button
