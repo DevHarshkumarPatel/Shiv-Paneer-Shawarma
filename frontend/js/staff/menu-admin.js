@@ -65,6 +65,7 @@
         ${tabBtn("items", "🌯 Items & Prices")}
         ${tabBtn("categories", "🗂️ Categories")}
         ${tabBtn("topups", "🧀 Add-ons")}
+        ${tabBtn("builder", "👨‍🍳 Make your own")}
         ${tabBtn("promos", "🎉 Promos")}
         ${tabBtn("coupons", "🏷️ Coupons")}
         ${tabBtn("scratch", "🎁 Scratch Cards")}
@@ -75,7 +76,115 @@
       </div>
       <div id="tabBody"></div>`;
     els("[data-tab]").forEach((b) => b.addEventListener("click", () => { tab = b.dataset.tab; render(); }));
-    ({ items: renderItems, categories: renderCategories, topups: renderTopups, promos: renderPromos, coupons: renderCoupons, scratch: renderScratch, branches: renderBranches, areas: renderAreas, export: renderExport, settings: renderSettings }[tab])();
+    ({ items: renderItems, categories: renderCategories, topups: renderTopups, builder: renderBuilder, promos: renderPromos, coupons: renderCoupons, scratch: renderScratch, branches: renderBranches, areas: renderAreas, export: renderExport, settings: renderSettings }[tab])();
+  }
+
+  /* ---------------- Make your own (shawarma builder ingredients) ----------------
+     One list for every branch. Edits stay on this screen until Save, which
+     sends the whole list; the server keeps only what differs from the
+     built-in ingredients (backend/app/routers/builder_admin.py). */
+  let builderEdit = null;     // { groups: [...] } being edited, or null to (re)load
+
+  async function renderBuilder() {
+    const body = el("#tabBody");
+    if (!builderEdit) {
+      body.innerHTML = `<div class="center-load"><div class="spinner"></div><div>Loading ingredients…</div></div>`;
+      try {
+        builderEdit = { groups: (await API.get("/api/admin/builder")).groups, dirty: false };
+      } catch (e) {
+        body.innerHTML = `<div class="empty"><div class="emoji">⚠️</div><p>${esc(e.message)}</p></div>`;
+        return;
+      }
+    }
+    const bItem = data.items.find((i) => i.builder);
+    const groupCard = (g) => `
+      <div class="card card-pad bld-group" data-g="${g.id}">
+        <div class="row-between wrap" style="gap:var(--sp-2);">
+          <h3 style="margin:0;">${esc(g.title)}</h3>
+          <label class="bld-max">${g.min ? "Must pick at least 1 · " : ""}Customers can pick up to
+            <input class="input" type="number" min="1" max="10" value="${g.max}" data-max="${g.id}" /></label>
+        </div>
+        <div class="table-wrap"><table class="admin-table bld-table">
+          <thead><tr><th></th><th>Ingredient</th><th>Price ₹</th><th>On</th><th></th></tr></thead>
+          <tbody>${g.options.map((o, i) => `
+            <tr class="${o.available ? "" : "bld-off"}">
+              <td>${o.builtin
+                ? `<span class="bld-sw" style="background:${esc(o.color)}" title="Built-in colour"></span>`
+                : `<input type="color" class="bld-color" value="${esc(o.color)}" data-color="${g.id}:${i}" aria-label="Colour" />`}</td>
+              <td><input class="input" value="${esc(o.label)}" maxlength="40" data-label="${g.id}:${i}" aria-label="Name" /></td>
+              <td><input class="input bld-price" type="number" min="0" max="1000" step="1" inputmode="decimal" value="${o.price}" data-price="${g.id}:${i}" aria-label="Price" /></td>
+              <td><label class="switch"><input type="checkbox" ${o.available ? "checked" : ""} data-on="${g.id}:${i}" aria-label="On" /><span class="switch-track"><span class="switch-thumb"></span></span></label></td>
+              <td>${o.builtin ? "" : `<button class="btn btn-sm btn-danger" data-rm="${g.id}:${i}" aria-label="Delete">🗑️</button>`}</td>
+            </tr>`).join("")}
+          </tbody></table></div>
+        <button class="btn btn-outline btn-sm" data-addopt="${g.id}">＋ Add ${esc(g.title.toLowerCase().replace(/s$/, ""))}</button>
+      </div>`;
+
+    body.innerHTML = `
+      <div class="row-between wrap" style="margin:0 0 var(--sp-3);gap:var(--sp-2);">
+        <h2 style="margin:0;">Make your own shawarma</h2>
+        <a class="btn btn-outline btn-sm" href="../cook.html" target="_blank" rel="noopener">👀 Open the builder</a>
+      </div>
+      <p class="text-sm text-muted" style="margin-top:0;">
+        Prices are added on top of the roti. The roti price is the item
+        <strong>${esc(bItem ? bItem.name : "Make Your Own Shawarma")}</strong> in Items &amp; Prices (per branch).
+        This ingredient list is the same at every branch. Switch an ingredient off when it runs out;
+        your own new ingredients appear as a coloured dot on the shawarma.
+      </p>
+      <div class="bld-groups">${builderEdit.groups.map(groupCard).join("")}</div>
+      <div class="bld-save">
+        <span class="text-sm" id="bldState">${builderEdit.dirty ? "Unsaved changes" : "All saved"}</span>
+        <button class="btn btn-outline" id="bldReset" ${builderEdit.dirty ? "" : "disabled"}>Undo changes</button>
+        <button class="btn btn-primary" id="bldSave" ${builderEdit.dirty ? "" : "disabled"}>Save ingredients</button>
+      </div>`;
+
+    const at = (ref) => { const [gid, i] = ref.split(":"); return builderEdit.groups.find((g) => g.id === gid).options[+i]; };
+    const dirty = () => {
+      builderEdit.dirty = true;
+      el("#bldState").textContent = "Unsaved changes";
+      el("#bldSave").disabled = false; el("#bldReset").disabled = false;
+    };
+    els("[data-label]", body).forEach((x) => x.addEventListener("input", () => { at(x.dataset.label).label = x.value; dirty(); }));
+    els("[data-price]", body).forEach((x) => x.addEventListener("input", () => { at(x.dataset.price).price = Number(x.value); dirty(); }));
+    els("[data-color]", body).forEach((x) => x.addEventListener("input", () => { at(x.dataset.color).color = x.value; dirty(); }));
+    els("[data-on]", body).forEach((x) => x.addEventListener("change", () => {
+      at(x.dataset.on).available = x.checked; x.closest("tr").classList.toggle("bld-off", !x.checked); dirty();
+    }));
+    els("[data-max]", body).forEach((x) => x.addEventListener("input", () => {
+      builderEdit.groups.find((g) => g.id === x.dataset.max).max = Math.max(1, Math.min(10, +x.value || 1)); dirty();
+    }));
+    els("[data-rm]", body).forEach((b) => b.addEventListener("click", () => {
+      const [gid, i] = b.dataset.rm.split(":");
+      const g = builderEdit.groups.find((x) => x.id === gid);
+      if (!confirm(`Delete ${g.options[+i].label || "this ingredient"}? Old orders keep their name.`)) return;
+      g.options.splice(+i, 1); builderEdit.dirty = true; renderBuilder();
+    }));
+    els("[data-addopt]", body).forEach((b) => b.addEventListener("click", () => {
+      const g = builderEdit.groups.find((x) => x.id === b.dataset.addopt);
+      g.options.push({ id: "", label: "", price: 0, color: "#7cc04a", available: true, builtin: false });
+      builderEdit.dirty = true; renderBuilder();
+      const inputs = els(`[data-label^="${g.id}:"]`);
+      inputs[inputs.length - 1].focus();
+    }));
+    el("#bldReset").addEventListener("click", () => { builderEdit = null; renderBuilder(); });
+    el("#bldSave").addEventListener("click", async () => {
+      for (const g of builderEdit.groups) for (const o of g.options) {
+        if (!String(o.label || "").trim()) return toast(`Give every ${g.title.toLowerCase()} a name`, "err");
+        if (!(o.price >= 0)) return toast(`${o.label}: price must be 0 or more`, "err");
+      }
+      const payload = {
+        groups: builderEdit.groups.map((g) => ({ id: g.id, max: g.max })),
+        options: builderEdit.groups.flatMap((g) => g.options.map((o) => ({
+          id: o.id, group: g.id, label: o.label.trim(), price: o.price, active: o.available, color: o.color,
+        }))),
+      };
+      el("#bldSave").disabled = true;
+      try {
+        builderEdit = { groups: (await API.put("/api/admin/builder", payload)).groups, dirty: false };
+        toast("Ingredients saved", "ok");
+        renderBuilder();
+      } catch (e) { toast(e.message, "err"); el("#bldSave").disabled = false; }
+    });
   }
 
   function toolbar(title, addLabel, onAdd) {

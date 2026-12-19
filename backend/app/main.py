@@ -11,7 +11,7 @@ from .db import wrap_router_endpoints
 from .routers import (
     auth, menu_public, menu_admin, coupons, customers_admin, orders,
     orders_admin, payments, provision, delivery_areas, reviews, scratch,
-    topups, branches, reports, settings as settings_router,
+    topups, branches, reports, builder_admin, settings as settings_router,
 )
 
 # Disable the built-in public docs endpoints; we re-serve them below behind
@@ -42,6 +42,7 @@ app.include_router(settings_router.router)
 app.include_router(reviews.router)
 app.include_router(branches.router)
 app.include_router(reports.router)
+app.include_router(builder_admin.router)
 
 # Every sync endpoint that touches the datastore must run inside an NDB context.
 # Wrapping here keeps the routers clean of context boilerplate.

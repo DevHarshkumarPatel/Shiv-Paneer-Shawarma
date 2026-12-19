@@ -12,13 +12,19 @@ ids in `options`. Every screen that already shows a line's variant (orders
 board, kitchen ticket, bill, track page) therefore shows the recipe with no
 change of its own.
 
-Prices here are starting placeholders (Dec 2026, owner to confirm). The
-client never sends a price: it sends ingredient ids, and the price is looked
+GROUPS below is the built-in starting list. The owner changes prices and names,
+switches ingredients off, sets each group's "up to N" and adds ingredients of
+their own on Menu & Offers → Make your own; those changes live in one
+BuilderConfig row and `effective_groups()` lays them over GROUPS.
+
+The client never sends a price: it sends ingredient ids, and the price is looked
 up here, so a tampered cart cannot make extra cheese free.
 """
 from fastapi import HTTPException, status
 
-from ..models import Category, Item, Variant
+import copy
+
+from ..models import BuilderConfig, Category, Item, Variant
 
 ITEM_NAME = "Make Your Own Shawarma"
 BASE_PRICE = 99.0
@@ -57,7 +63,36 @@ GROUPS = [
     ]},
 ]
 
-_BY_ID = {o["id"]: (g, o) for g in GROUPS for o in g["options"]}
+MAX_PICKS = 10
+GROUP_IDS = [g["id"] for g in GROUPS]
+BUILTIN_IDS = {o["id"] for g in GROUPS for o in g["options"]}
+
+
+def effective_groups(cfg: dict | None = None) -> list[dict]:
+    """GROUPS with the owner's changes applied. Every option carries
+    `available` (switched on) and `builtin` (shipped in code; those can be
+    switched off but not deleted, because the builder page draws them)."""
+    cfg = cfg if cfg is not None else BuilderConfig.load()
+    out = copy.deepcopy(GROUPS)
+    for g in out:
+        gmax = (cfg["groups"].get(g["id"]) or {}).get("max")
+        if isinstance(gmax, int):
+            g["max"] = max(g["min"], 1, min(MAX_PICKS, gmax))
+        for o in g["options"]:
+            oc = cfg["options"].get(o["id"]) or {}
+            o["label"] = oc.get("label") or o["label"]
+            if isinstance(oc.get("price"), (int, float)):
+                o["price"] = float(oc["price"])
+            o["available"] = oc.get("active", True) is not False
+            o["builtin"] = True
+        for c in cfg["custom"]:
+            if c.get("group") == g["id"]:
+                g["options"].append({
+                    "id": c["id"], "label": c["label"], "price": float(c.get("price") or 0),
+                    "color": c.get("color") or "#cccccc",
+                    "available": c.get("active", True) is not False, "builtin": False,
+                })
+    return out
 
 
 def price_options(ids) -> tuple[float, list[str], list[str]]:
@@ -66,16 +101,21 @@ def price_options(ids) -> tuple[float, list[str], list[str]]:
     Raises 400 for an unknown ingredient or a group over/under its limit:
     the builder page cannot produce either, so it is a stale or tampered cart.
     """
+    groups = effective_groups()
+    by_id = {o["id"]: o for g in groups for o in g["options"]}
     ids = [str(i) for i in (ids or [])]
     seen: list[str] = []
     for i in ids:
-        if i not in _BY_ID:
+        if i not in by_id:
             raise HTTPException(status.HTTP_400_BAD_REQUEST,
                                 "That shawarma has an ingredient we no longer offer. Build it again.")
+        if not by_id[i]["available"]:
+            raise HTTPException(status.HTTP_400_BAD_REQUEST,
+                                f"{by_id[i]['label']} is not available right now. Take it off your shawarma.")
         if i not in seen:
             seen.append(i)
     extra, labels, clean = 0.0, [], []
-    for g in GROUPS:
+    for g in groups:
         picked = [o for o in g["options"] if o["id"] in seen]
         if len(picked) < g["min"]:
             raise HTTPException(status.HTTP_400_BAD_REQUEST, f"Pick your {g['title'].lower()} for the shawarma.")

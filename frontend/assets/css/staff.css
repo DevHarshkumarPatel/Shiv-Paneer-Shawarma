@@ -705,3 +705,30 @@ body.has-pos-bar { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px))
 .today-tile .tt-label { font-size: var(--fs-sm); font-weight: 700; opacity: .9; margin-top: 2px; }
 .today-tile:nth-child(2) { border-bottom: 4px solid var(--accent-red); }
 @media (max-width: 700px) { .today-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Menu & Offers → Make your own: ingredient lists per group, one Save bar. */
+.bld-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
+@media (max-width: 960px) { .bld-groups { grid-template-columns: minmax(0, 1fr); } }
+.bld-group { display: grid; gap: var(--sp-3); align-content: start; }
+.bld-group > [data-addopt] { justify-self: start; }
+.bld-max { display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-sm); font-weight: 600; color: var(--ink-2); }
+.bld-max .input { width: 70px; min-height: 36px; padding: 4px 8px; }
+.bld-table td { vertical-align: middle; }
+.bld-table .input { min-height: 38px; padding: 6px 10px; }
+.bld-table .bld-price { width: 90px; }
+.bld-sw { display: inline-block; width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--line); }
+.bld-color { width: 30px; height: 30px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: none; cursor: pointer; }
+.bld-off td:not(:nth-child(4)) { opacity: .45; }
+.bld-save {
+  position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; justify-content: flex-end; gap: var(--sp-2);
+  margin-top: var(--sp-4); padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
+  background: var(--bg); border-top: 1px solid var(--line);
+}
+.bld-save span { margin-right: auto; color: var(--ink-2); font-weight: 600; }
+@media (max-width: 600px) {
+  .bld-table th, .bld-table td { padding-left: 4px; padding-right: 4px; }
+  .bld-table .bld-price { width: 62px; }
+  .bld-table .input { padding: 6px 8px; }
+  .bld-save { flex-wrap: wrap; }
+  .bld-save span { flex-basis: 100%; }
+}

@@ -237,7 +237,7 @@ def get_builder(branch: str = ""):
     return {
         "available": True,
         "item": d,
-        "groups": builder.GROUPS,
+        "groups": builder.effective_groups(),
         "ordering_enabled": flag(outlet, "ordering_enabled"),
         "promo": promo,
         "branch": outlet.to_public(),
